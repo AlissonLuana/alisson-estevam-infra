@@ -1,0 +1,25 @@
+{
+  "BudgetName": "Alerta-Custos-R2",
+  "BudgetType": "COST",
+  "BudgetLimit": {
+    "Amount": "0.35",
+    "Unit": "USD"
+  },
+  "CostFilters": {},
+  "CostTypes": {
+    "IncludeTax": true,
+    "IncludeSubscription": true,
+    "UseBlended": false,
+    "IncludeRefund": false,
+    "IncludeCredit": false,
+    "UseAmortized": false,
+    "IncludeRecurring": true,
+    "IncludeOtherSubscription": true,
+    "IncludeSupport": true,
+    "IncludeDiscount": true
+  },
+  "TimeUnit": "MONTHLY",
+  "TimePeriod": {
+    "Start": 946684800
+  }
+}
