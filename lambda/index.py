@@ -3,6 +3,7 @@ import json
 import os
 import uuid
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 import boto3
 
@@ -24,6 +25,12 @@ def handler(event, context):
     method = event.get("requestContext", {}).get("http", {}).get("method")
     if method == "OPTIONS":
         return response(204, {})
+    if method == "GET":
+        date = (event.get("queryStringParameters") or {}).get("date")
+        if not date:
+            return response(400, {"error": "date is required"})
+        result = table.query(IndexName="date-time-index", KeyConditionExpression="#d = :d", ExpressionAttributeNames={"#d": "date", "#t": "time"}, ExpressionAttributeValues={":d": date}, ProjectionExpression="#t")
+        return response(200, {"date": date, "booked": [item["time"] for item in result.get("Items", [])]})
     try:
         raw = event.get("body") or "{}"
         if event.get("isBase64Encoded"):
@@ -31,6 +38,9 @@ def handler(event, context):
         data = json.loads(raw)
         if any(not data.get(key) for key in ("service", "date", "time")):
             return response(400, {"error": "service, date and time are required"})
+        requested = datetime.strptime(f"{data['date']} {data['time']}", "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo("America/Sao_Paulo"))
+        if requested <= datetime.now(ZoneInfo("America/Sao_Paulo")):
+            return response(400, {"error": "selected time is in the past"})
         item = {
             "bookingId": str(uuid.uuid4()),
             "createdAt": datetime.now(timezone.utc).isoformat(),

@@ -15,6 +15,14 @@ resource "aws_dynamodb_table" "bookings" {
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "bookingId"
   attribute { name = "bookingId" type = "S" }
+  attribute { name = "date" type = "S" }
+  attribute { name = "time" type = "S" }
+  global_secondary_index {
+    name            = "date-time-index"
+    hash_key        = "date"
+    range_key       = "time"
+    projection_type = "ALL"
+  }
   tags = { Project = var.project_name }
 }
 
@@ -80,6 +88,12 @@ resource "aws_apigatewayv2_integration" "booking" {
 resource "aws_apigatewayv2_route" "booking" {
   api_id    = aws_apigatewayv2_api.booking.id
   route_key = "POST /bookings"
+  target    = "integrations/${aws_apigatewayv2_integration.booking.id}"
+}
+
+resource "aws_apigatewayv2_route" "availability" {
+  api_id    = aws_apigatewayv2_api.booking.id
+  route_key = "GET /availability"
   target    = "integrations/${aws_apigatewayv2_integration.booking.id}"
 }
 
