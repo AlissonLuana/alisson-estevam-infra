@@ -36,7 +36,7 @@ def handler(event, context):
         if event.get("isBase64Encoded"):
             raw = base64.b64decode(raw).decode()
         data = json.loads(raw)
-        if any(not data.get(key) for key in ("service", "date", "time")):
+        if any(not data.get(key) for key in ("service", "customerName", "customerPhone", "date", "time")): 
             return response(400, {"error": "service, date and time are required"})
         requested = datetime.strptime(f"{data['date']} {data['time']}", "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo("America/Sao_Paulo"))
         if requested <= datetime.now(ZoneInfo("America/Sao_Paulo")):
@@ -45,6 +45,8 @@ def handler(event, context):
             "bookingId": str(uuid.uuid4()),
             "createdAt": datetime.now(timezone.utc).isoformat(),
             "service": str(data["service"]),
+            "customerName": str(data.get("customerName", "")),
+            "customerPhone": str(data.get("customerPhone", "")),
             "date": str(data["date"]),
             "time": str(data["time"]),
             "price": str(data.get("price", "")),
@@ -54,7 +56,8 @@ def handler(event, context):
         }
         table.put_item(Item=item)
         complements = ", ".join(x.get("name", "") for x in item["complementos"])
-        message = (f"Novo agendamento\\n\\nServiço: {item['service']}\\nData: {item['date']}\\n"
+        message = (f"Novo agendamento\\n\\nCliente: {item['customerName']}\\nWhatsApp: {item['customerPhone']}\\n\\n"
+                   f"Serviço: {item['service']}\\nData: {item['date']}\\n"
                    f"Horário: {item['time']}\\nComplementos: {complements}\\nTotal: R$ {item['total']}")
         sns.publish(TopicArn=os.environ["TOPIC_ARN"], Subject="Novo agendamento - Alison Estevam", Message=message)
         return response(201, {"bookingId": item["bookingId"], "message": "Booking saved"})
