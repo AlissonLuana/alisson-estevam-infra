@@ -53,7 +53,7 @@ resource "aws_iam_role_policy" "lambda" {
 
 data "archive_file" "lambda" {
   type        = "zip"
-  source_file = "lambda/index.py"
+  source_file = "${var.lambda_source_path}/index.py"
   output_path = "${path.module}/lambda.zip"
 }
 
