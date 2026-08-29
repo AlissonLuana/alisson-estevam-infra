@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 import boto3
 
 table = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
+sns = boto3.client("sns")
 HEADERS = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
@@ -42,6 +43,10 @@ def handler(event, context):
             "complementos": data.get("complementos", []),
         }
         table.put_item(Item=item)
+        complements = ", ".join(x.get("name", "") for x in item["complementos"])
+        message = (f"Novo agendamento\\n\\nServiço: {item['service']}\\nData: {item['date']}\\n"
+                   f"Horário: {item['time']}\\nComplementos: {complements}\\nTotal: R$ {item['total']}")
+        sns.publish(TopicArn=os.environ["TOPIC_ARN"], Subject="Novo agendamento - Alison Estevam", Message=message)
         return response(201, {"bookingId": item["bookingId"], "message": "Booking saved"})
     except (ValueError, TypeError, json.JSONDecodeError):
         return response(400, {"error": "invalid payload"})

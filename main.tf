@@ -23,10 +23,21 @@ resource "aws_iam_role" "lambda" {
   assume_role_policy = jsonencode({ Version = "2012-10-17", Statement = [{ Effect = "Allow", Principal = { Service = "lambda.amazonaws.com" }, Action = "sts:AssumeRole" }] })
 }
 
+resource "aws_sns_topic" "booking_notifications" {
+  name = "${var.project_name}-notifications"
+}
+
+resource "aws_sns_topic_subscription" "booking_email" {
+  topic_arn = aws_sns_topic.booking_notifications.arn
+  protocol  = "email"
+  endpoint  = var.notification_email
+}
+
 resource "aws_iam_role_policy" "lambda" {
   role = aws_iam_role.lambda.id
   policy = jsonencode({ Version = "2012-10-17", Statement = [
     { Effect = "Allow", Action = ["dynamodb:PutItem"], Resource = aws_dynamodb_table.bookings.arn },
+    { Effect = "Allow", Action = ["sns:Publish"], Resource = aws_sns_topic.booking_notifications.arn },
     { Effect = "Allow", Action = ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"], Resource = "*" }
   ] })
 }
@@ -46,7 +57,7 @@ resource "aws_lambda_function" "booking" {
   source_code_hash = data.archive_file.lambda.output_base64sha256
   timeout          = 10
   memory_size      = 128
-  environment { variables = { TABLE_NAME = aws_dynamodb_table.bookings.name } }
+  environment { variables = { TABLE_NAME = aws_dynamodb_table.bookings.name, TOPIC_ARN = aws_sns_topic.booking_notifications.arn } }
 }
 
 resource "aws_apigatewayv2_api" "booking" {
