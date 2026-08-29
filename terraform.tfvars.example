@@ -1,0 +1,4 @@
+aws_region   = "us-east-1"
+project_name = "alisson-estevam-booking"
+table_name   = "alisson-estevam-bookings"
+cors_origins = ["https://seu-dominio.com"]
