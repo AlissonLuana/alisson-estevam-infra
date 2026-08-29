@@ -44,7 +44,7 @@ resource "aws_sns_topic_subscription" "booking_email" {
 resource "aws_iam_role_policy" "lambda" {
   role = aws_iam_role.lambda.id
   policy = jsonencode({ Version = "2012-10-17", Statement = [
-    { Effect = "Allow", Action = ["dynamodb:PutItem"], Resource = aws_dynamodb_table.bookings.arn },
+    { Effect = "Allow", Action = ["dynamodb:PutItem", "dynamodb:Query"], Resource = [aws_dynamodb_table.bookings.arn, "${aws_dynamodb_table.bookings.arn}/index/*"] },
     { Effect = "Allow", Action = ["sns:Publish"], Resource = aws_sns_topic.booking_notifications.arn },
     { Effect = "Allow", Action = ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"], Resource = "*" }
   ] })
