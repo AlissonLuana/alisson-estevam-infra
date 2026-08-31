@@ -4,3 +4,8 @@ variable "table_name" { type = string default = "alisson-estevam-bookings" }
 variable "cors_origins" { type = list(string) default = ["*"] }
 variable "notification_email" { type = string default = "alisonestevam@gmail.com" }
 variable "lambda_source_path" { type = string default = "../alisson-estevam-booking-lambda" }
+variable "site_bucket_name" {
+  type        = string
+  default     = "alisson-estevam-lp"
+  description = "Nome do bucket S3 existente que hospeda a landing page"
+}
